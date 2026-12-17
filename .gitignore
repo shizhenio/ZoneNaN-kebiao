@@ -41,3 +41,18 @@ binding.bin
 *.hprof
 *.har
 *.bak
+
+# iOS build artifacts, personal profiles and signing configuration
+DerivedData/
+.build/
+*.ipa
+*.dSYM/
+*.xcarchive/
+*.xcresult/
+*.mobileprovision
+*.provisionprofile
+*.cer
+*.p8
+*.xcuserstate
+xcuserdata/
+ios/Support/Signing.xcconfig
