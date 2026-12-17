@@ -46,7 +46,7 @@ struct AgendaView: View {
                             Button { store.panel = .course(row) } label: {
                                 CourseRow(row:row, stopped:!store.officialView && store.plan.stopped.contains(row.id))
                                     .padding(.vertical,15)
-                            }.buttonStyle(.plain)
+                            }.buttonStyle(.plain).accessibilityIdentifier("agenda-course")
                         }
                     }.padding(.horizontal,16).card(0)
                 }
@@ -107,11 +107,11 @@ struct Welcome: View {
             Button { store.beginSync(.all) } label: {
                 Label("直接登录学校查课",systemImage:"building.columns")
             }.buttonStyle(PrimaryButton())
-            Button("先看看示例课表") { store.sample(true) }
+            Button("先看看示例课表") { store.sample(true) }.accessibilityIdentifier("welcome-sample")
                 .font(.subheadline.bold()).foregroundStyle(Color.brand).frame(maxWidth:.infinity).padding(.vertical,3)
         }.card()
         VStack(spacing:7) {
-            Button { store.panel = .add } label: { MenuLine(icon:"plus.circle",text:"手动添加课程") }
+            Button { store.panel = .add } label: { MenuLine(icon:"plus.circle",text:"手动添加课程") }.accessibilityIdentifier("welcome-add")
             Divider()
             Button { store.tab = .checkIn } label: { MenuLine(icon:"checkmark.circle",text:"平安打卡",detail:"智慧学工") }
         }.buttonStyle(.plain).card()

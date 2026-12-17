@@ -255,6 +255,10 @@
 			isa = PBXBuildFile;
 			fileRef = 101B3FCA5FE50747EA357C19 /* auto-duty.js */;
 		};
+		82B69B8950E922A59752C6EE /* TimetableUITests.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 2B3C3D884BB6A54E14F9D570 /* TimetableUITests.swift */;
+		};
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -264,6 +268,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 9055F1EB4B0072D66802213F;
 			remoteInfo = ZoneWidgets;
+		};
+		F1A12E43A2610C7D57D08B13 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CD6C8BF84FAC36B350E1694D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2C2D10EC0FAEF49C69A1CD95;
+			remoteInfo = ZoneNaN;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -414,6 +425,12 @@
 			path = Widgets/ZoneWidgets.swift;
 			sourceTree = "<group>";
 		};
+		2B3C3D884BB6A54E14F9D570 /* TimetableUITests.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = UITests/TimetableUITests.swift;
+			sourceTree = "<group>";
+		};
 		D85B41735B8D8E9C7917C67E /* school.js */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.javascript;
@@ -489,6 +506,13 @@
 			path = ZoneNaNStandalone.app;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
+		0598306777AB829A62FE6B1B /* ZoneNaNUITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = ZoneNaNUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -507,6 +531,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A7225793CA5768831134CFFB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B91C81409062000B339F0AB3 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -581,12 +612,21 @@
 			);
 			sourceTree = "<group>";
 		};
+		959297266EBAFEE0E73267A5 /* UI tests */ = {
+			isa = PBXGroup;
+			name = "UI tests";
+			children = (
+				2B3C3D884BB6A54E14F9D570 /* TimetableUITests.swift */,
+			);
+			sourceTree = "<group>";
+		};
 		644C564FF581DFD87258416D /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				F3A25AB80304FEC22B2AA624 /* ZoneNaN.app */,
 				50159249104DFB18FF7CBC1C /* ZoneWidgets.appex */,
 				23DA9C7D04738ECBACB25C31 /* ZoneNaNStandalone.app */,
+				0598306777AB829A62FE6B1B /* ZoneNaNUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -599,6 +639,7 @@
 				94667BA0ECFDDEF52603A611 /* Widgets */,
 				CC34877A9C26B348AA63729F /* School adapters */,
 				68B8BF316CD1CBF1203E743B /* Configuration and views */,
+				959297266EBAFEE0E73267A5 /* UI tests */,
 				59FC13B594DD3062C2E8A128 /* Assets.xcassets */,
 				644C564FF581DFD87258416D /* Products */,
 			);
@@ -660,6 +701,24 @@
 			productReference = 23DA9C7D04738ECBACB25C31 /* ZoneNaNStandalone.app */;
 			productType = "com.apple.product-type.application";
 		};
+		959F760803CC350D4FB58E89 /* ZoneNaNUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0CC6AC9860B4CB3F858918BF /* Build configuration list for ZoneNaNUITests */;
+			buildPhases = (
+				B72FEF849C5D71765A32B3D2 /* Sources */,
+				B91C81409062000B339F0AB3 /* Frameworks */,
+				6BB8AC0540C53D4F30AEDB07 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				45A7B14425A7D27992E80052 /* PBXTargetDependency */,
+			);
+			name = ZoneNaNUITests;
+			productName = ZoneNaNUITests;
+			productReference = 0598306777AB829A62FE6B1B /* ZoneNaNUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -669,6 +728,11 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastSwiftUpdateCheck = 2600;
 				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					959F760803CC350D4FB58E89 = {
+						TestTargetID = 2C2D10EC0FAEF49C69A1CD95;
+					};
+				};
 			};
 			buildConfigurationList = 75AF095342A2B4479257D689 /* Build configuration list for Project */;
 			compatibilityVersion = "Xcode 14.0";
@@ -687,6 +751,7 @@
 				2C2D10EC0FAEF49C69A1CD95 /* ZoneNaN */,
 				9055F1EB4B0072D66802213F /* ZoneWidgets */,
 				522C1711CA81B64427A06487 /* ZoneNaNStandalone */,
+				959F760803CC350D4FB58E89 /* ZoneNaNUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -721,6 +786,13 @@
 				1B2C24E3ED8BF27EF3384EE7 /* school.js in Resources */,
 				E328E708CB46C1A00DD46F3F /* checkin.js in Resources */,
 				6B7DCA6CFC67C8E918E695B0 /* auto-duty.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6BB8AC0540C53D4F30AEDB07 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -797,6 +869,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B72FEF849C5D71765A32B3D2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				82B69B8950E922A59752C6EE /* TimetableUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -804,6 +884,11 @@
 			isa = PBXTargetDependency;
 			target = 9055F1EB4B0072D66802213F /* ZoneWidgets */;
 			targetProxy = B5EFB0CD6E352F7E7E273730 /* PBXContainerItemProxy */;
+		};
+		45A7B14425A7D27992E80052 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2C2D10EC0FAEF49C69A1CD95 /* ZoneNaN */;
+			targetProxy = F1A12E43A2610C7D57D08B13 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -926,6 +1011,42 @@
 			name = Release;
 			baseConfigurationReference = 4EDADFAF8F1C94F6F7323987 /* Config.xcconfig */;
 		};
+		810F0EA464489B10DCF07FFF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BASE_ID).uitests";
+				GENERATE_INFOPLIST_FILE = YES;
+				TEST_TARGET_NAME = ZoneNaN;
+				SKIP_INSTALL = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
+			};
+			name = Debug;
+			baseConfigurationReference = 4EDADFAF8F1C94F6F7323987 /* Config.xcconfig */;
+		};
+		6A03AB9E0846B9BDEE8354C5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BASE_ID).uitests";
+				GENERATE_INFOPLIST_FILE = YES;
+				TEST_TARGET_NAME = ZoneNaN;
+				SKIP_INSTALL = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+			};
+			name = Release;
+			baseConfigurationReference = 4EDADFAF8F1C94F6F7323987 /* Config.xcconfig */;
+		};
 		A34BA9F189E64959BB58A4AF /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -990,6 +1111,15 @@
 			buildConfigurations = (
 				470D1DD94175EE5EA254219B /* Debug */,
 				BA04D088D54682A048C729FE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0CC6AC9860B4CB3F858918BF /* Build configuration list for ZoneNaNUITests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				810F0EA464489B10DCF07FFF /* Debug */,
+				6A03AB9E0846B9BDEE8354C5 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

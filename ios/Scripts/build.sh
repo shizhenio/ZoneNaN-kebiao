@@ -122,4 +122,17 @@ for img in data:
 print("PASS seven distinct portrait captures", width, height)
 PY
 grep -qx 'PASS simulator' "$out/simulator.txt"
+xcrun simctl terminate "$device" "$id" || true
+xcrun simctl ui "$device" appearance light
+echo "Testing sample timetable, local changes, relaunch and notification settings."
+if ! xcodebuild -project "$project" -scheme ZoneNaN -configuration Debug \
+    -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$temp/sim" \
+    -sdk iphonesimulator COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES \
+    -parallel-testing-enabled NO -only-testing:ZoneNaNUITests test > "$temp/ui.log" 2>&1; then
+    grep -E 'Test Case |error:|Assertion|Failed|failed|Test Suite' "$temp/ui.log" | tail -n 35
+    tail -n 15 "$temp/ui.log"
+    exit 1
+fi
+grep -E 'Test Case .* passed|Executed [0-9]+ tests|TEST SUCCEEDED' "$temp/ui.log" | tee "$out/ui.txt"
+grep -q 'Executed 2 tests, with 0 failures' "$out/ui.txt"
 echo "All iOS checks passed."

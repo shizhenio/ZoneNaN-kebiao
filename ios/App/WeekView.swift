@@ -21,7 +21,7 @@ struct WeekView: View {
                         Text("第 \(w) 周").font(.system(size:27,weight:.bold))
                         Image(systemName:"chevron.down").font(.caption.bold())
                     }.foregroundStyle(Color.ink)
-                }
+                }.accessibilityIdentifier("week-select")
                 Spacer(minLength:2)
                 if store.plan.hasData {
                     Button { store.panel = .search } label: {
@@ -35,15 +35,15 @@ struct WeekView: View {
                 }
                 Button { move(-1) } label: {
                     Image(systemName:"chevron.left").roundAction("prev",label:"上一周")
-                }.disabled(w == 1).opacity(w == 1 ? 0.3 : 1)
+                }.accessibilityIdentifier("week-previous").disabled(w == 1).opacity(w == 1 ? 0.3 : 1)
                 Button { move(1) } label: {
                     Image(systemName:"chevron.right").roundAction("next",label:"下一周")
-                }.disabled(w == Campus.weekCount).opacity(w == Campus.weekCount ? 0.3 : 1)
+                }.accessibilityIdentifier("week-next").disabled(w == Campus.weekCount).opacity(w == Campus.weekCount ? 0.3 : 1)
             }.padding(.horizontal,5)
             HStack(spacing:9) {
                 Text("\(Campus.short(Campus.day(week:w))) – \(Campus.short(Campus.day(week:w,weekday:7)))")
                     .font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
-                Text("\(rows.count) 门次").font(.caption).foregroundStyle(.secondary)
+                Text("\(rows.count) 节课").font(.caption).foregroundStyle(.secondary)
                 Spacer(minLength:2)
                 ModeChoice()
                 if w != Campus.week(store.now), Campus.inTerm(store.now) {
@@ -92,6 +92,7 @@ struct WeekView: View {
                 HStack(spacing:3) {
                     VStack(spacing:5) {
                         Text("\(block*2+1)–\(block*2+2)").font(.system(size:11,weight:.bold))
+                            .lineLimit(1).minimumScaleFactor(0.78)
                         Text(Campus.clock(Campus.starts[block]))
                         Text(Campus.clock(Campus.starts[block]+100))
                     }.font(.system(size:10,design:.rounded)).monospacedDigit()
@@ -145,7 +146,7 @@ struct WeekPicker: View {
                             }.padding(.vertical,14).frame(maxWidth:.infinity)
                                 .foregroundStyle(highlighted ? .white : Color.ink)
                                 .background(highlighted ? Color.campusBlue : Color.panel,in:RoundedRectangle(cornerRadius:16))
-                        }
+                        }.accessibilityIdentifier("week-\(w)")
                     }
                 }.padding()
             }.background(Color.canvas).navigationTitle("选择教学周").navigationBarTitleDisplayMode(.inline)

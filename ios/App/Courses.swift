@@ -44,6 +44,7 @@ struct CourseDetails: View {
                     Section {
                         Button(stopped ? "恢复这节课" : "标记这节课停课",
                                systemImage:stopped ? "arrow.uturn.backward" : "pause.circle") { apply() }
+                            .accessibilityIdentifier(stopped ? "course-resume" : "course-pause")
                         if manual { Button("删除这节课",role:.destructive) { removing = true } }
                     } footer: {
                         Text("只影响个人课表中这一天的这节课。停课后，下一节课和桌面组件会跳过它。")
@@ -52,7 +53,7 @@ struct CourseDetails: View {
                 if let error { Text(error).foregroundStyle(.red) }
             }
             .navigationTitle("课程详情").navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("完成") { store.panel = nil } }
+            .toolbar { Button("完成") { store.panel = nil }.accessibilityIdentifier("details-done") }
             .confirmationDialog("确认删除手动添加的这节课？",isPresented:$removing,titleVisibility:.visible) {
                 Button("删除",role:.destructive) { apply(removing:true) }
             }
@@ -95,8 +96,8 @@ struct AddCourseView: View {
         NavigationStack {
             Form {
                 Section("课程信息") {
-                    TextField("课程名",text:$name)
-                    TextField("上课地点（可选）",text:$room)
+                    TextField("课程名",text:$name).accessibilityIdentifier("course-name")
+                    TextField("上课地点（可选）",text:$room).accessibilityIdentifier("course-room")
                     TextField("任课教师（可选）",text:$teacher)
                 }
                 Section("上课时间") {
@@ -131,7 +132,7 @@ struct AddCourseView: View {
             .toolbar {
                 ToolbarItem(placement:.cancellationAction) { Button("取消") { store.panel = nil } }
                 ToolbarItem(placement:.confirmationAction) {
-                    Button("保存",action:add).disabled(clean(name).isEmpty || weeks.isEmpty)
+                    Button("保存",action:add).accessibilityIdentifier("save-course").disabled(clean(name).isEmpty || weeks.isEmpty)
                 }
             }
         }

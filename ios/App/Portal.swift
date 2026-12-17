@@ -63,6 +63,12 @@ final class PortalDriver: NSObject, ObservableObject, WKNavigationDelegate, WKUI
 
     func start() async {
         guard !stopped, !running, !store.preview else { return }
+        #if DEBUG && targetEnvironment(simulator)
+        if ProcessInfo.processInfo.environment["ZONENAN_UI_SUITE"] != nil {
+            issue = "离线界面测试不会连接学校。"
+            return
+        }
+        #endif
         running = true
         defer { running = false }
         issue = nil; success = false; loadProblem = nil; pending = nil; challenge = nil

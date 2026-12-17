@@ -14,7 +14,7 @@ struct DutyView: View {
                 Spacer()
                 Button { store.panel = .dutySettings } label: {
                     Image(systemName:"slider.horizontal.3").roundAction("options",label:"时间与通知")
-                }.disabled(store.demo)
+                }.accessibilityIdentifier("duty-settings").disabled(store.demo)
             }
             VStack(alignment:.leading,spacing:11) {
                 Label("智慧学工   /   \(Campus.title(store.now))",systemImage:"moon.stars.fill")
@@ -94,7 +94,7 @@ struct DutySettings: View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle("定时打卡",isOn:$automatic)
+                    Toggle("定时打卡",isOn:$automatic).accessibilityIdentifier("duty-auto")
                     if automatic {
                         DatePicker("每天",selection:$time,displayedComponents:.hourAndMinute)
                         LabeledContent("学校开放时间",value:store.digest?.window ?? "还未读取")
@@ -107,7 +107,7 @@ struct DutySettings: View {
                     Text("每天最多尝试一次。到点后，保持前台或在 15 分钟内点通知打开。学校需要有效登录、真实定位和当天待打卡记录。锁屏或切到后台可能中断。执行后会通知结果。")
                 }
                 Section {
-                    Toggle("每日提醒",isOn:$remind)
+                    Toggle("每日提醒",isOn:$remind).accessibilityIdentifier("duty-reminder")
                     if remind {
                         DatePicker("每天提醒",selection:$reminderTime,displayedComponents:.hourAndMinute)
                     }

@@ -43,7 +43,7 @@ def inspect(path, target, standalone):
                     platforms.append(struct.unpack_from("<I", exe, start + 8)[0])
                 start += size
             assert platforms == [2], platforms
-            assert b"ZONENAN_SELFTEST" not in exe and b"ZONENAN_PREVIEW" not in exe
+            assert all(key not in exe for key in (b"ZONENAN_SELFTEST", b"ZONENAN_PREVIEW", b"ZONENAN_UI_SUITE"))
             return info
 
         app = check_bundle(folder, target)

@@ -38,8 +38,8 @@ enum Panel: Identifiable {
 
 @MainActor
 final class CampusStore: ObservableObject {
-    let vault = CampusVault()
-    private let defaults = UserDefaults.standard
+    let vault: CampusVault
+    private let defaults: UserDefaults
     @Published var tab = Tab.agenda
     @Published var panel: Panel?
     @Published var selected = Date()
@@ -77,6 +77,22 @@ final class CampusStore: ObservableObject {
 
     init() {
         #if DEBUG && targetEnvironment(simulator)
+        let suite = ProcessInfo.processInfo.environment["ZONENAN_UI_SUITE"].flatMap { UUID(uuidString:$0) }
+        if let key = suite?.uuidString {
+            vault = CampusVault(testRoot:FileManager.default.temporaryDirectory.appendingPathComponent(key))
+            defaults = UserDefaults(suiteName:"UITest-" + key) ?? .standard
+        } else {
+            vault = CampusVault()
+            defaults = .standard
+        }
+        #else
+        vault = CampusVault()
+        defaults = .standard
+        #endif
+        #if DEBUG && targetEnvironment(simulator)
+        if suite != nil {
+            selected = Campus.day(week:15,weekday:4)
+        }
         if ProcessInfo.processInfo.environment["ZONENAN_SELFTEST"] == "1" { preview = true; return }
         if let view = ProcessInfo.processInfo.environment["ZONENAN_PREVIEW"] {
             preview = true
@@ -106,6 +122,9 @@ final class CampusStore: ObservableObject {
     }
 
     func publishWidgets() {
+        #if DEBUG && targetEnvironment(simulator)
+        if ProcessInfo.processInfo.environment["ZONENAN_UI_SUITE"] != nil { return }
+        #endif
         guard !preview else { return }
         do {
             try WidgetStorage.save(WidgetSnapshot(plan: stored, official: officialView, now: Date()))
