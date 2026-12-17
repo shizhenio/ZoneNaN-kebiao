@@ -1,0 +1,43 @@
+# Local SDK, IDE and Gradle output
+.gradle/
+.idea/
+.vscode/
+*.iml
+local.properties
+build/
+out/
+captures/
+.externalNativeBuild/
+.cxx/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Signing keys and local settings
+.env
+.env.*
+*.p12
+*.pfx
+*.keystore
+*.jks
+*.key
+*.pem
+*.dpapi
+keystore.properties
+signing.properties
+
+# Packages, device state and diagnostic output
+*.apk
+*.aab
+*.idsig
+*.apks
+*.log
+*.znt
+*.gcm
+*.db
+*.sqlite*
+binding.bin
+*.hprof
+*.har
+*.bak

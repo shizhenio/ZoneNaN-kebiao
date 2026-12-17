@@ -1,0 +1,22 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace = 'io.github.shizhenio.zonenan'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = 'io.github.shizhenio.zonenan'
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 4
+        versionName = '1.3.0'
+        testInstrumentationRunner = 'io.github.shizhenio.zonenan.CalendarCheck'
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}

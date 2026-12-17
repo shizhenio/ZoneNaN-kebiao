@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>课表识别离线测试</title>
+</head><body>
+<div id="student">学号：000001</div>
+<div class="base-card">
+  <header>个人课表</header>
+  <div class="el-select"><input value="2026-2027-1"><input value="第 3 周"></div>
+  <table class="table-data"></table>
+</div>
+<div class="el-select-dropdown__item">第 4 周</div>
+<script>
+'use strict';
+let count = 0;
+function ok(pass, message) {
+    if (!pass) throw new Error(message);
+    count++;
+}
+const route = {origin: 'https://bkwsfw.csu.edu.cn', pathname: '/portal/user-center'};
+const query = {student: '000001', op: 'read', term: '2026-2027-1', week: 3};
+function run(q = {}, location = route) {
+    const task = {...query, ...q};
+    return (/* SCHOOL_ADAPTER */);
+}
+const table = document.querySelector('table');
+const holder = document.querySelector('#student');
+const header = table.insertRow();
+for (const day of ['节次', '星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'])
+    header.insertCell().innerText = day;
+for (const time of ['01-02', '03-04', '05-06', '07-08', '09-10', '11-12']) {
+    const row = table.insertRow();
+    row.insertCell().innerText = time;
+    for (let i = 0; i < 7; i++) row.insertCell();
+}
+function course(title) {
+    return '<div class="course-wrap"><div class="course"><div class="sub-text">' + title + '</div></div></div>';
+}
+table.rows[1].cells[2].innerHTML = course('测试课程');
+table.rows[2].cells[1].innerHTML = course('周末示例');
+try {
+    ok(run({}, {...route, origin: 'https://ca.csu.edu.cn'}).state === 'outside', 'login rejected');
+    ok(run({}, {...route, pathname: '/portal/other'}).state === 'outside', 'wrong path');
+    ok(run({op: 'identify'}).student === query.student, 'first sync');
+    ok(run({student: '000002'}).state === 'owner', 'different student');
+    holder.innerText = '学号：000001 学号：000002';
+    ok(run({op: 'identify'}).state === 'owner', 'multiple students');
+    holder.innerText = '正在加载';
+    ok(run({op: 'identify'}).state === 'wait', 'missing id');
+    holder.innerText = '学号: 000001';
+    ok(run({term: '2025-2026-1'}).state === 'term', 'different term');
+    ok(run({op: 'open'}).state === 'same', 'week already active');
+    ok(run({op: 'choose', week: 4}).state === 'clicked', 'week selection');
+    ok(run({op: 'choose', week: 5}).state === 'wait', 'week not found');
+    const snapshot = run();
+    ok(snapshot.state === 'ok' && snapshot.week === 3 && snapshot.slots.length === 2, 'read week');
+    ok(snapshot.slots[0].day === 1 && snapshot.slots[1].day === 7, 'reordered weekdays');
+    const task = {op: 'detail', index: 0, ...snapshot.slots[0]};
+    ok(run(task).state === 'wait', 'detail not ready');
+    document.body.insertAdjacentHTML('beforeend',
+        '<div class="course-popover"><div class="el-popover__title">测试课程</div>' +
+        '<div class="row">星期：星期一</div><div class="row">节次：01-02</div>' +
+        '<div class="row">上课地点：示例楼</div><div class="row">上课教师：示例教师</div></div>');
+    ok(run(task).room === '示例楼' && run(task).teacher === '示例教师', 'detail verified');
+    ok(run({...task, name: '不同课程'}).state === 'changed', 'wrong course');
+    ok(run({...task, week: 4}).state === 'changed', 'week changed');
+    table.setAttribute('aria-busy', 'true');
+    ok(run().state === 'wait', 'loading');
+    table.removeAttribute('aria-busy');
+    header.cells[1].innerText = '未知';
+    ok(run().state === 'layout', 'incomplete headings');
+    document.body.textContent = 'PASSED ' + count;
+} catch (error) {
+    document.body.textContent = 'FAIL ' + error.message;
+}
+</script>
+</body></html>

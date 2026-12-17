@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>学校页面识别离线测试</title></head><body>
+<main></main>
+<script>
+'use strict';
+const page=document.querySelector('main'),tests=[];
+function ok(condition, name){if(!condition)throw Error(name);tests.push(name)}
+function adapter(location){
+    return /* BUILT_ADAPTER */;
+}
+const root={origin:'https://zhxg.csu.edu.cn',pathname:'/znzhxgpt_h5/',hash:'#/ywViews/qxjlfx/dk/index'};
+const read=(calendar=false,patch={})=>adapter({...root,...patch})(calendar,'2026-12-17');
+const stats='<div class="bottom_bar"><div class="bottom_item"><div class="title active">打卡</div></div><div class="bottom_item"><div class="title">统计</div></div></div>';
+function duty(button='暂不可打卡',note='未到打卡时间',range='20:00-23:30'){
+    page.innerHTML='<div class="dk-index"><div class="page_body--punch"><div class="time-pill-value">'+range+'</div><button class="punch-btn-text">'+button+'</button><div class="punch-dange-tip">'+note+'</div></div>'+stats+'</div>';
+}
+function calendar(dot='normal',year='2026',month='12月',day='17'){
+    page.innerHTML='<div class="dk-index"><div class="kqtj-container"><div class="stat-item"><div class="stat-label">实际打卡(天)</div><div class="stat-value">9</div></div><div class="calendar-section"><div class="date-pickers"><div class="picker-item">'+year+'</div><div class="picker-item">'+month+'</div></div><div class="date-cell date-cell--prefix"><div class="date-num">17</div><div class="date-dot--normal"></div></div><div class="date-cell date-cell--selected"><div class="date-num">'+day+'</div><div class="date-dot--'+dot+'"></div></div></div><div class="timeline-item"><span class="record-type">校内住宿打卡</span><span class="record-time--pending">待打卡</span></div></div><div class="bottom_bar"><span class="title active">统计</span></div></div>';
+}
+let clicks=[];
+document.addEventListener('click',e=>clicks.push(e.target.innerText.trim()));
+try{
+    duty();
+    ok(read().result==='early'&&read().window==='20:00-23:30','verified period');
+    ok(read(true,{origin:'https://ca.csu.edu.cn'})===null,'no login page');
+    ok(read(true,{origin:'https://zhxg.csu.edu.cn.invalid'})===null,'off-site');
+    ok(read(true,{hash:'#/other'})===null,'off-route');
+    ok(read(true,{pathname:'/znzhxgpt_h5/sub/'})===null,'off-path');
+    ok(!clicks.length,'no side effects');
+    ok(read(true).switched&&clicks.join()==='统计','statistics tab only');
+    duty('立即打卡','','21:30至23:45');
+    ok(read().window==='21:30-23:45'&&read().result==='pending','updated hours');
+    page.querySelector('.bottom_bar .bottom_item:last-child').innerHTML='<button class="title">打卡</button>';
+    ok(!read(true).switched&&clicks.length===1,'never click submission');
+    for(const label of ['已打卡人数','未打卡','打卡失败','重新打卡','未打卡成功','不是已打卡','请先完成打卡']){
+        duty(label,'');ok(read().result!=='done','reject '+label);
+    }
+    for(const pair of [['今日已打卡','done'],['打卡成功','done'],['今日无需打卡','exempt'],['打卡时间已结束','closed'],['暂不可打卡','unavailable'],['打卡已完成','done'],['无需打卡','exempt'],['完成打卡',''],['当前不可打卡','unavailable'],['当前没有打卡事项','unavailable']]){
+        duty(pair[0],'');ok(read().result===pair[1],pair[0]);
+    }
+    duty('暂不可打卡','未到打卡时间','未公布');ok(!read().window,'no invented times');
+    calendar();ok(read().result==='done'&&read().days===9,'own current month');
+    calendar('unlimited');ok(read().result==='done','school-confirmed check-in during leave');
+    calendar('proxy');ok(read().result==='confirmed','staff verification separate');
+    calendar('leave');ok(read().result==='leave','leave is not completion');
+    calendar('abnormal');ok(read().result==='abnormal','needs review');
+    calendar('none');ok(read().result==='pending','selected day pending');
+    calendar('normal','2026','11月');ok(read().page==='other'&&!read().result,'different month');
+    calendar('normal','2025');ok(read().page==='other'&&!read().result,'different year');
+    calendar('normal','2026','12月','16');ok(!read().result,'yesterday');
+    calendar('none');page.querySelector('.date-cell--selected').classList.remove('date-cell--selected');
+    ok(!read().result,'other row selected');
+    calendar('none');page.querySelector('.record-type').innerText='另一项';ok(!read().result,'unrelated record');
+    page.innerHTML='<div class="custom-tabbar">首页 服务大厅 个人中心</div>';
+    ok(read(false,{hash:'#/pages/home/index'}).page==='home','portal ready');
+    duty('打卡中','','20:00-23:30');
+    const extra=page.querySelector('.bottom_item:last-child').cloneNode(true);
+    page.querySelector('.bottom_bar').appendChild(extra);
+    ok(!read(true).switched&&clicks.length===1,'duplicate tabs');
+    ok(clicks.length===1&&clicks[0]==='统计','no other clicks');
+    const instant=Date.parse('2026-12-17T21:10:00+08:00');
+    const scheduled=(location,Date)=> /* AUTO_ADAPTER */;
+    class Fixed extends Date{static now(){return instant}}
+    const auto=(cmd,opts={})=>{
+        const view={...root,...(opts.loc||{})};
+        return scheduled(view,Fixed)(adapter(view),cmd,opts.day||'2026-12-17',opts.at||'21:10',
+            opts.range||'20:00-23:30',instant+(opts.diff||0));
+    };
+    const eligible=()=>{
+        page.innerHTML='<div class="dk-index"><div class="page_body--punch"><div class="time-pill-value">20:00-23:30</div>'+
+            '<div class="punch-area"><div class="punch-circle-inner"><span class="punch-btn-text">立即打卡</span></div></div></div>'+stats+'</div>';
+    };
+    clicks=[];eligible();
+    ok(auto('read').ready&&!clicks.length,'scheduled single action available');
+    ok(auto('stats').switched&&clicks.join()==='统计','deliberate stats');
+    calendar('none');
+    ok(auto('read').pending&&auto('read').personal,'current personal pending task');
+    page.querySelector('.kqtj-container').nextElementSibling.innerHTML='<div class="bottom_item"><span class="title">打卡</span></div><div class="bottom_item"><span class="title active">统计</span></div>';
+    ok(auto('back').returned&&clicks.join()==='统计,打卡','switch back through tab');
+    page.querySelector('.record-type').innerText='另一项';
+    ok(!auto('back').returned&&!auto('read').pending,'different type');
+    calendar('none');page.querySelector('.timeline-item').after(page.querySelector('.timeline-item').cloneNode(true));
+    ok(!auto('read').pending,'ambiguous task');
+    calendar('none','2026','11月');ok(!auto('read').pending,'different month');
+    calendar('normal');ok(!auto('read').pending&&auto('read').result==='done','done school record');
+    for(const [selector,markup] of [
+        ['.page_body--punch','<div class="punch-dange-tip">不在考勤范围内</div>'],
+        ['.page_body--punch','<div class="punch-exempt-tip">生效期内免打卡，无需打卡</div>'],
+        ['.page_body--punch','<div class="report_btn">申请外出打卡</div>'],
+        ['.page_body--punch','<div class="proxy_btn">安全代确认</div>'],
+        ['.page_body--punch','<div class="punch-area"></div>'],
+        ['.punch-area','<div class="punch-circle-inner">立即打卡</div>'],
+        ['.bottom_bar','<div class="bottom_item">更多</div>'],
+        ['.dk-index','<div class="uni-mask">请确认</div>'],
+        ['.dk-index','<div class="uni-toast__content">打卡失败</div>']
+    ]){
+        eligible();page.querySelector(selector).insertAdjacentHTML('beforeend',markup);
+        ok(!auto('submit').clicked,'blocked on '+markup);
+    }
+    for(const text of ['打卡','立即打卡！','重新打卡','获取不到定位','暂不可打卡','点击打卡','今日已打卡','已代确认','立即提交','另一种打卡','请点击重试','今日无需打卡','打卡中']){
+        eligible();page.querySelector('.punch-btn-text').innerText=text;
+        ok(!auto('submit').clicked,'not exact '+text);
+    }
+    for(const cls of ['no_through','disabled','punched']){
+        eligible();page.querySelector('.punch-area').classList.add(cls);ok(!auto('submit').clicked,'button class '+cls);
+    }
+    eligible();page.querySelector('.punch-circle-inner').style.pointerEvents='none';
+    ok(!auto('submit').clicked,'button not enabled');
+    eligible();
+    for(const patch of [{at:'19:59'},{at:'23:30'},{range:'18:00-21:30'},{day:'2026-12-18'},{diff:-4600},{diff:1500}])
+        ok(!auto('submit',patch).clicked,'date or time '+JSON.stringify(patch));
+    for(const loc of [{origin:'https://ca.csu.edu.cn'},{origin:'https://zhxg.csu.edu.cn.other'},
+        {origin:'http://zhxg.csu.edu.cn'},{pathname:'/xn/'},{hash:'#/ywViews/qxjlfx/dk/index/account'}])
+        ok(!auto('submit',{loc}),'site or route mismatch');
+    ok(clicks.join()==='统计,打卡','no submission on ineligible screens');
+    eligible();
+    ok(auto('submit').clicked&&clicks.join()==='统计,打卡,立即打卡','explicit one button on eligible page');
+    page.querySelector('.punch-btn-text').innerText='今日已打卡';
+    ok(!auto('submit').clicked&&auto('read').result==='done'&&clicks.length===3,'school confirmed success');
+    document.body.textContent='PASSED '+tests.length;
+}catch(e){document.body.textContent='FAIL '+e.message}
+</script></body></html>

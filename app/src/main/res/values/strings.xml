@@ -1,0 +1,35 @@
+<resources>
+    <string name="preview_day">示例 · 周三</string>
+    <string name="refresh_day">刷新课表</string>
+    <string name="view_tomorrow">查看明天</string>
+    <string name="preview_next">示例 · 下节课</string>
+    <string name="prev_week">上一周</string>
+    <string name="current_week">本周</string>
+    <string name="next_week">下一周</string>
+    <string name="period_label">节次</string>
+    <string name="preview">示例</string>
+    <string name="preview_early">08:00</string>
+    <string name="preview_later">10:00</string>
+    <string name="preview_math">高等数学</string>
+    <string name="preview_english">大学英语</string>
+    <string name="preview_room_a">教学楼 204</string>
+    <string name="preview_room_b">教学楼 302</string>
+    <string name="preview_programming">程序设计</string>
+    <string name="preview_sport">体育</string>
+    <string name="weekday_1">一</string>
+    <string name="weekday_2">二</string>
+    <string name="weekday_3">三</string>
+    <string name="weekday_4">四</string>
+    <string name="weekday_5">五</string>
+    <string name="weekday_6">六</string>
+    <string name="weekday_7">日</string>
+    <string name="period_1">1–2</string>
+    <string name="period_3">3–4</string>
+    <string name="period_5">5–6</string>
+    <string name="period_7">7–8</string>
+    <string name="period_9">9–10</string>
+    <string name="period_11">11–12</string>
+    <string name="week_progress">已核对 %1$d / %2$d 周</string>
+    <string name="duty_summary">学校显示「%1$s」，可点下方统计查看记录。</string>
+    <string name="course_matches">"%1$s   ·   %2$d 次匹配，近期优先"</string>
+</resources>

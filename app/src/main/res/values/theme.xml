@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">ZoneNaN 课表·开源版</string>
+    <string name="duty_shortcut">平安打卡</string>
+    <string name="widget_day">今日课表</string>
+    <string name="widget_week">整周课表</string>
+    <string name="desc_week">桌面查看七天课程，可翻周，点日期查当天详情。</string>
+    <string name="widget_next">下一节课</string>
+    <string name="desc_day">今天的时间、课程和教室，点箭头可以翻到明天。</string>
+    <string name="desc_next">显示正在上或下一次要上的课。</string>
+    <color name="primary">#3465F0</color>
+    <style name="AppTheme" parent="BaseTheme"/>
+    <style name="BaseTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#F6F8FD</item>
+        <item name="android:colorAccent">@color/primary</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#00000000</item>
+        <item name="android:navigationBarColor">#00000000</item>
+    </style>
+</resources>

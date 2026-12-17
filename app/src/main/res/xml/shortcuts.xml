@@ -1,0 +1,8 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="campus-checkin" android:enabled="true"
+        android:icon="@drawable/duty_shortcut" android:shortcutShortLabel="@string/duty_shortcut"
+        android:shortcutLongLabel="@string/duty_shortcut">
+        <intent android:action="io.github.shizhenio.zonenan.CHECKIN" android:targetPackage="io.github.shizhenio.zonenan"
+            android:targetClass="io.github.shizhenio.zonenan.MainActivity"/>
+    </shortcut>
+</shortcuts>
