@@ -175,7 +175,8 @@ final class CampusStore: ObservableObject {
             stored = existing; readError = false; publishWidgets()
         }
         notificationAccess = await ReminderCenter.allowed()
-        tick(reopening: true)
+        guard isActive else { return }
+        if EntryRouter.shared.request == nil { tick(reopening: true) }
     }
     func tick(reopening: Bool = false) {
         guard !preview, isActive else { return }
@@ -247,7 +248,9 @@ final class CampusStore: ObservableObject {
         defaults.set(true, forKey: "startedAttempt")
         pendingUntil = Campus.date(date, minute: autoMinute).addingTimeInterval(15 * 60)
         if !notificationAccess { report(.notReady); return true }
-        if (try? vault.lastAttempt()) == Campus.iso(date) { report(.duplicate); return true }
+        do {
+            if try vault.lastAttempt() == Campus.iso(date) { report(.duplicate); return true }
+        } catch { report(.notReady); return true }
         tab = .checkIn
         panel = .portal(.scheduled)
         return true

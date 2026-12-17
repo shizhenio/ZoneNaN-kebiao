@@ -14,8 +14,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build unsigned apps and run offline checks
-        run: bash ios/Scripts/build.sh
+      - name: Validate project and run Swift checks
+        run: bash ios/Scripts/build.sh verify
+      - name: Build iPhone with WidgetKit extension
+        run: bash ios/Scripts/build.sh full
+      - name: Build standalone iPhone and verify packages
+        run: bash ios/Scripts/build.sh standalone
+      - name: Test storage, WebKit and UI on a temporary simulator
+        run: bash ios/Scripts/build.sh simulator
       - name: Save binaries and simulator evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

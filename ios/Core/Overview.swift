@@ -7,6 +7,7 @@ struct Overview {
     let official: Bool
     let currentWeek: [Course]
     let today: [Course]
+    let tomorrow: [Course]
     let next: Course?
 
     init(snapshot: WidgetSnapshot?, date: Date, week requested: Int? = nil) {
@@ -19,6 +20,9 @@ struct Overview {
         let day = Campus.weekday(date), week = Campus.week(date)
         self.currentWeek = rows.filter { $0.week == n }
         self.today = rows.filter { $0.week == week && $0.day == day }
+        let tomorrow = Campus.plus(1,date)
+        let nextWeek = Campus.week(tomorrow), nextDay = Campus.weekday(tomorrow)
+        self.tomorrow = rows.filter { $0.week == nextWeek && $0.day == nextDay }
         self.next = rows.first { $0.week >= week && $0.end > date }
     }
     static var example: Overview {
@@ -27,6 +31,9 @@ struct Overview {
     }
     var dayLink: URL? {
         URL(string:available ? "zonenan://day/" + Campus.iso(date) : "zonenan://sync")
+    }
+    var tomorrowLink: URL? {
+        URL(string:available ? "zonenan://day/" + Campus.iso(Campus.plus(1,date)) : "zonenan://sync")
     }
     var nextLink: URL? {
         guard let next else { return dayLink }

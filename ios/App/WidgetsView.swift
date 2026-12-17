@@ -3,6 +3,7 @@ import SwiftUI
 struct WidgetsView: View {
     @EnvironmentObject private var store: CampusStore
     @State private var viewing = 0
+    @State private var tomorrow = false
     @State private var reloaded = false
     var body: some View {
         let showing = store.demo || !store.stored.hasData
@@ -44,8 +45,13 @@ struct WidgetsView: View {
                     Text("点击直达当天日程").font(.caption).foregroundStyle(.secondary)
                 }
             }
-            SectionTitle("今日课表","中号")
-            TodayTile(data:data).frame(height:158).background(Color.panel,in:RoundedRectangle(cornerRadius:24))
+            SectionTitle("今日课表","中号  ·  可切换明天")
+            let switchDay = Button { tomorrow.toggle() } label: {
+                Image(systemName:tomorrow ? "chevron.backward" : "chevron.forward")
+                    .font(.caption.bold()).frame(width:28,height:26)
+                    .background(Color.campusBlue.opacity(0.10),in:Capsule())
+            }.accessibilityLabel(tomorrow ? "查看今天" : "查看明天")
+            TodayTile(data:data,showTomorrow:tomorrow,changeDay:AnyView(switchDay)).frame(height:158).background(Color.panel,in:RoundedRectangle(cornerRadius:24))
             SectionTitle("整周课表","大号  ·  可翻周")
             WeekTile(data:data) {
                 HStack(spacing:10) {

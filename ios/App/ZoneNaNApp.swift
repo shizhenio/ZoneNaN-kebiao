@@ -88,10 +88,15 @@ struct RootView: View {
         }
     }
     private func route() {
-        if store.isActive, store.panel == nil, let destination = router.request {
+        guard store.isActive, let destination = router.request else { return }
+        // A foreground timer and the tap on its notification may arrive together.
+        if case .attempt = destination, case .portal(.scheduled)? = store.panel {
             router.request = nil
-            store.enter(destination)
+            return
         }
+        guard store.panel == nil else { return }
+        router.request = nil
+        store.enter(destination)
     }
 }
 

@@ -163,6 +163,9 @@ check(collision.today.count == 5 && collision.visibleToday.last?.block == 5,"den
 for w in 1...Campus.weekCount {
     let monday = Campus.day(week:w)
     let data = Overview(snapshot:live,date:monday)
+    let sunday = Overview(snapshot:live,date:Campus.plus(6,monday))
+    check(sunday.tomorrow.count == (w == Campus.weekCount ? 0 : 2),"Sunday to Monday course list")
+    check(sunday.tomorrowLink?.lastPathComponent == Campus.iso(Campus.plus(7,monday)),"Sunday to Monday URL")
     check(data.currentWeek.count == 14 && data.currentWeek.allSatisfy({$0.week == w}),"widget week")
     check(data.next?.date == monday && data.dayLink?.lastPathComponent == Campus.iso(monday),"widget Monday")
 }

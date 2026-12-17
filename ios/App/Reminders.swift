@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 import UserNotifications
 import UIKit
 import AppIntents
@@ -55,13 +56,16 @@ enum ReminderCenter {
         content.title = automatic ? "到打卡时间了" : "平安打卡提醒"
         content.body = automatic ? "请解锁并打开，核对今天的记录。仅在设定时间后 15 分钟内尝试。" : "打开智慧学工，查看今日校内住宿记录。"
         content.sound = .default
+        let trigger = Self.trigger(at:minute)
+        try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+    }
+    static func trigger(at minute: Int) -> UNCalendarNotificationTrigger {
         var pieces = DateComponents()
         pieces.calendar = Campus.calendar
         pieces.timeZone = Campus.zone
         pieces.hour = minute / 60
         pieces.minute = minute % 60
-        let trigger = UNCalendarNotificationTrigger(dateMatching: pieces, repeats: true)
-        try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+        return UNCalendarNotificationTrigger(dateMatching: pieces, repeats: true)
     }
     enum NoticeError: Error { case permission }
     static func send(title: String, message: String, identifier: String) async throws {

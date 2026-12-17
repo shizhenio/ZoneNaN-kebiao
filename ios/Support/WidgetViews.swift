@@ -35,21 +35,27 @@ struct NextBackdrop: View {
 
 struct TodayTile: View {
     let data: Overview
+    var showTomorrow = false
+    var changeDay: AnyView?
+    private var title: String { showTomorrow ? "明天" : "今天" }
+    private var rows: [Course] { showTomorrow ? Array(data.tomorrow.prefix(3)) : data.visibleToday }
+    private var count: Int { showTomorrow ? data.tomorrow.count : data.today.count }
     var body: some View {
         VStack(alignment:.leading,spacing:6) {
             HStack(spacing:5) {
-                Text(Campus.title(data.date)).font(.system(size:15,weight:.bold))
+                Text(Campus.title(showTomorrow ? Campus.plus(1,data.date) : data.date)).font(.system(size:15,weight:.bold))
                 Spacer()
-                Text(data.available ? "今天 \(data.today.count) 节" : "ZoneNaN")
+                Text(data.available ? "\(title) \(count) 节" : "ZoneNaN")
                     .font(.system(size:12,weight:.semibold)).foregroundStyle(Color.campusBlue)
+                if data.available, let changeDay { changeDay }
             }
-            if data.today.isEmpty {
+            if rows.isEmpty {
                 Spacer(minLength:0)
-                Label(data.available ? "今天没有安排" : "轻点同步学校课表",systemImage:"leaf")
+                Label(data.available ? title + "没有安排" : "轻点同步学校课表",systemImage:"leaf")
                     .font(.system(size:15,weight:.medium)).foregroundStyle(.secondary)
                 Spacer(minLength:0)
             } else {
-                ForEach(data.visibleToday) { row in
+                ForEach(rows) { row in
                     HStack(spacing:9) {
                         Text(Campus.clock(row.startMinute))
                             .font(.system(size:14,weight:.semibold,design:.rounded)).monospacedDigit()

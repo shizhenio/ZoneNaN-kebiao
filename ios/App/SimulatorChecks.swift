@@ -2,6 +2,7 @@
 import Foundation
 import WebKit
 import WidgetKit
+import UserNotifications
 
 @MainActor
 enum SimulatorChecks {
@@ -44,6 +45,12 @@ enum SimulatorChecks {
                 lines.append("SKIP shared container unavailable with local simulator signature")
             }
             #endif
+            for minute in [0, 1, 480, 720, 1260, 1439] {
+                let trigger = ReminderCenter.trigger(at:minute)
+                guard trigger.repeats, let nextTime = trigger.nextTriggerDate(),
+                      Campus.minute(nextTime) == minute else { throw CampusError.invalid }
+            }
+            lines.append("PASS six repeating notification triggers in Asia/Shanghai")
             let config = WKWebViewConfiguration()
             config.websiteDataStore = .nonPersistent()
             let web = WKWebView(frame:CGRect(x:0,y:0,width:390,height:750),configuration:config)

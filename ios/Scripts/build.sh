@@ -7,6 +7,11 @@ out="$PWD/build/ios"
 temp="$(mktemp -d)"
 mkdir -p "$out"
 device=""
+phase="${1:-all}"
+case "$phase" in
+    all|verify|full|standalone|simulator) ;;
+    *) echo "Expected all, verify, full, standalone or simulator" >&2; exit 2 ;;
+esac
 cleanup() {
     if [[ -n "$device" ]]; then
         xcrun simctl shutdown "$device" >/dev/null 2>&1 || true
@@ -16,13 +21,15 @@ cleanup() {
 }
 trap cleanup EXIT
 
-xcodebuild -version
-xcrun --sdk iphoneos --show-sdk-version
-for file in ios/Support/{*plist,*.entitlements,*.xcprivacy} "$project/project.pbxproj"; do
-    plutil -lint "$file"
-done
-xcrun --sdk macosx swiftc -sdk "$(xcrun --sdk macosx --show-sdk-path)" ios/Core/*.swift ios/Tests/main.swift -o "$temp/offline"
-"$temp/offline" | tee "$out/offline.txt"
+if [[ "$phase" == all || "$phase" == verify ]]; then
+    xcodebuild -version
+    xcrun --sdk iphoneos --show-sdk-version
+    for file in ios/Support/{*plist,*.entitlements,*.xcprivacy} "$project/project.pbxproj"; do
+        plutil -lint "$file"
+    done
+    xcrun --sdk macosx swiftc -sdk "$(xcrun --sdk macosx --show-sdk-path)" ios/Core/*.swift ios/Tests/main.swift -o "$temp/offline"
+    "$temp/offline" | tee "$out/offline.txt"
+fi
 
 build() {
     local scheme="$1" destination="$2" config="$3" dd="$4"
@@ -52,10 +59,15 @@ package() {
     mv "$dd/unsigned.ipa" "$dest"
 }
 
-package ZoneNaN Full
-package ZoneNaNStandalone Standalone
-python3 ios/Scripts/verify.py "$out" | tee "$out/bundles.txt"
-(cd "$out"; shasum -a 256 ZoneNaN-1.3.0-*-Unsigned.ipa > SHA256SUMS.txt)
+if [[ "$phase" == all || "$phase" == full ]]; then
+    package ZoneNaN Full
+fi
+if [[ "$phase" == all || "$phase" == standalone ]]; then
+    package ZoneNaNStandalone Standalone
+    python3 ios/Scripts/verify.py "$out" | tee "$out/bundles.txt"
+    (cd "$out"; shasum -a 256 ZoneNaN-1.3.0-*-Unsigned.ipa > SHA256SUMS.txt)
+fi
+if [[ "$phase" != all && "$phase" != simulator ]]; then exit 0; fi
 
 # Use a new simulator so existing local apps, login cookies and timetables are untouched.
 xcrun simctl list devices available --json > "$temp/devices.json"
@@ -93,5 +105,21 @@ for screen in welcome day week duty widgets sync night; do
     sleep 3
     xcrun simctl io "$device" screenshot "$out/$screen.png"
 done
+python3 - "$out" <<'PY'
+from pathlib import Path
+import struct
+import sys
+
+out = Path(sys.argv[1])
+screens = [out / (s + ".png") for s in "welcome day week duty widgets sync night".split()]
+data = [s.read_bytes() for s in screens]
+if len(set(data)) != len(data):
+    raise SystemExit("Duplicated simulator captures")
+for img in data:
+    width, height = struct.unpack_from(">II",img,16)
+    if width < 640 or height <= width or len(img) < 20000:
+        raise SystemExit("Check simulator capture")
+print("PASS seven distinct portrait captures", width, height)
+PY
 grep -qx 'PASS simulator' "$out/simulator.txt"
 echo "All iOS checks passed."
